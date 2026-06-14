@@ -441,7 +441,7 @@
 
   <!-- TAB BAR -->
   <div id="tabbar" role="tablist">
-    <button class="tab" id="tab-chat"   role="tab" aria-selected="true"  data-view="chat">Чат</button>
+    <button class="tab" id="tab-chat"   role="tab" aria-selected="true"  data-view="chat">Сегодня</button>
     <button class="tab" id="tab-grid"   role="tab" aria-selected="false" data-view="grid">Сетка</button>
     <button class="tab" id="tab-razbor" role="tab" aria-selected="false" data-view="razbor">Разбор</button>
   </div>
@@ -451,14 +451,18 @@
     <div id="chatScroll">
       <p class="chat-head">сегодня · дочка, 5 мес</p>
 
+      <!-- How it works (sets the predict-then-confirm mental model) -->
+      <div class="bubble note"><span class="tag">как это работает</span>
+Это не дневник, который надо заполнять. Я сама прикидываю режим по возрасту — вам остаётся подтвердить или поправить 🙂</div>
+
       <!-- Morning brief -->
       <div class="bubble" id="briefBubble">Доброе утро ☀️
 
-Как прошла ночь у дочки (5 мес):<div class="brief-grid">
-<div class="brief-row"><span class="ic">🌙</span><span class="lab">Уложили</span><span class="val">20:40</span></div>
-<div class="brief-row"><span class="ic">🔄</span><span class="lab">Просыпалась 1 раз</span><span class="val">01:30–01:45</span></div>
-<div class="brief-row"><span class="ic">🌅</span><span class="lab">Подъём</span><span class="val">07:10</span></div>
-</div>Ночью спала около 9 ч 45 мин.
+Я прикинула, как прошла ночь у дочки (5 мес) — проверьте и поправьте, если что не так:<div class="brief-grid">
+<div class="brief-row"><span class="ic">🌙</span><span class="lab">Уложили</span><span class="val">~20:40</span></div>
+<div class="brief-row"><span class="ic">🔄</span><span class="lab">Просыпалась 1 раз</span><span class="val">~01:30–01:45</span></div>
+<div class="brief-row"><span class="ic">🌅</span><span class="lab">Подъём</span><span class="val">~07:10</span></div>
+</div>Ночью спала примерно 9 ч 45 мин.
 <span class="ask">Всё так?</span></div>
       <div class="btnrow" id="briefBtns">
         <button class="ibtn" id="btnYes">Да, всё так</button>
