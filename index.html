@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>SleepBrief</title>
+<style>
+  :root{
+    --wallpaper:#e7ebf0;
+    --bubble:#ffffff;
+    --ink:#0f1722;
+    --ink-soft:#5b6675;
+    --ink-faint:#8b94a3;
+    --accent:#2f81d6;
+    --accent-deep:#229ED9;
+    --green:#2fa36b;
+    --green-soft:#e4f4ec;
+    --line:#d7dde6;
+    --line-soft:#e7ebf0;
+    --pred-fill:#eef2f7;
+    --pred-stroke:#9fb0c4;
+    --conf-fill:#dcefe4;
+    --conf-stroke:#2fa36b;
+    --night-fill:#cdddf2;
+    --night-stroke:#3f73b5;
+    --tap-fill:#fde8c8;
+    --tap-stroke:#e6952f;
+    --shadow:0 1px 2px rgba(16,24,40,.10),0 1px 1px rgba(16,24,40,.04);
+    --radius-bubble:14px;
+    --radius-btn:10px;
+    --row-h:28px; /* per 30 min */
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:#cfd6df;
+    font-size:15px;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  /* App shell: centered 380 column */
+  #app{
+    max-width:380px;
+    height:100%;
+    margin:0 auto;
+    background:var(--wallpaper);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 0 24px rgba(0,0,0,.08);
+  }
+  /* Tab bar — subtle */
+  #tabbar{
+    flex:0 0 auto;
+    display:flex;
+    background:#fafbfc;
+    border-bottom:1px solid var(--line);
+    padding:0 6px;
+    padding-top:env(safe-area-inset-top);
+  }
+  .tab{
+    flex:1;
+    appearance:none;
+    border:none;
+    background:transparent;
+    color:var(--ink-faint);
+    font-size:14px;
+    font-family:inherit;
+    padding:13px 4px 11px;
+    min-height:44px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .12s;
+  }
+  .tab[aria-selected="true"]{
+    color:var(--accent);
+    border-bottom-color:var(--accent);
+    font-weight:600;
+  }
+  /* Views */
+  .view{display:none;flex:1 1 auto;min-height:0;flex-direction:column;}
+  .view.active{display:flex;}
+
+  /* ---------- ЧАТ ---------- */
+  #chatScroll{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:14px 12px 8px;
+  }
+  .chat-head{
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:12px;
+    margin:0 0 12px;
+  }
+  .bubble{
+    background:var(--bubble);
+    border-radius:var(--radius-bubble);
+    border-top-left-radius:5px;
+    box-shadow:var(--shadow);
+    padding:11px 13px;
+    max-width:88%;
+    margin:0 0 4px;
+    white-space:pre-line;
+    word-wrap:break-word;
+    font-size:15px;
+  }
+  .bubble.note{border-left:3px solid var(--accent);}
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    color:var(--accent);
+    font-weight:600;
+    margin-bottom:3px;
+    letter-spacing:.2px;
+  }
+  .brief-grid{margin-top:2px;}
+  .brief-row{display:flex;align-items:baseline;gap:8px;margin:2px 0;}
+  .brief-row .ic{width:20px;text-align:center;flex:0 0 auto;}
+  .brief-row .lab{flex:1 1 auto;color:var(--ink-soft);}
+  .brief-row .val{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);white-space:nowrap;}
+  .ask{margin-top:7px;}
+  /* inline button group */
+  .btnrow{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:8px 0 14px;
+    max-width:88%;
+  }
+  .ibtn{
+    appearance:none;
+    flex:1 1 auto;
+    min-width:0;
+    min-height:46px;
+    padding:11px 14px;
+    border:1px solid var(--line);
+    background:var(--bubble);
+    color:var(--accent);
+    font-size:15px;
+    font-weight:600;
+    font-family:inherit;
+    border-radius:var(--radius-btn);
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .ibtn:active{background:#f0f6fc;}
+  .ibtn.wide{flex-basis:100%;}
+  /* collapsed ack line */
+  .ack{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:6px 0 14px;
+    padding:9px 13px;
+    background:var(--green-soft);
+    color:var(--green);
+    font-weight:600;
+    font-size:14px;
+    border-radius:10px;
+    max-width:88%;
+  }
+  .ack.neutral{background:#eef3f9;color:var(--accent);}
+  /* night-tap chips strip */
+  #chips{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    align-items:flex-end;
+    padding:0 12px 6px;
+  }
+  .chip{
+    background:#eef3f9;
+    color:var(--accent);
+    border:1px solid #d8e4f2;
+    font-size:13px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    padding:6px 11px;
+    border-radius:14px;
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+  /* pinned bottom button */
+  #pinned{
+    flex:0 0 auto;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:#fafbfcee;
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(4px);
+  }
+  #wakeBtn{
+    width:100%;
+    min-height:50px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent);
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
+    font-family:inherit;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(47,129,214,.28);
+  }
+  #wakeBtn:active{background:#2a73c0;}
+
+  /* ---------- СЕТКА ---------- */
+  #gridWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  .legend{
+    flex:0 0 auto;
+    display:flex;
+    gap:14px;
+    align-items:center;
+    flex-wrap:wrap;
+    padding:9px 12px;
+    background:#fafbfc;
+    border-bottom:1px solid var(--line);
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .legend .key{display:flex;align-items:center;gap:5px;}
+  .swatch{width:16px;height:13px;border-radius:3px;flex:0 0 auto;}
+  .sw-pred{background:var(--pred-fill);border:1px dashed var(--pred-stroke);
+    background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(120,140,165,.30) 4px 6px);}
+  .sw-conf{background:var(--conf-fill);border:1px solid var(--conf-stroke);}
+  .sw-tap{background:var(--tap-fill);border:1px solid var(--tap-stroke);}
+  #grid-scroll{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    position:relative;
+    background:var(--bubble);
+  }
+  #timeline{
+    position:relative;
+    margin:8px 10px 8px 0;
+  }
+  .hourlab{
+    position:absolute;
+    left:0;
+    width:46px;
+    text-align:right;
+    padding-right:8px;
+    font-size:11px;
+    color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;
+    transform:translateY(-7px);
+  }
+  .gline{position:absolute;left:50px;right:0;border-top:1px solid var(--line-soft);}
+  .gline.hour{border-top-color:var(--line);}
+  #blocks{position:absolute;left:54px;right:6px;top:0;bottom:0;}
+  .block{
+    position:absolute;
+    left:0;right:0;
+    border-radius:8px;
+    overflow:visible;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .block .body{
+    position:absolute;
+    inset:0;
+    border-radius:8px;
+    padding:4px 9px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .block.pred .body{
+    background:var(--pred-fill);
+    border:1.5px dashed var(--pred-stroke);
+    background-image:repeating-linear-gradient(45deg,transparent 0 6px,rgba(120,140,165,.22) 6px 9px);
+  }
+  .block.conf .body{background:var(--conf-fill);border:1.5px solid var(--conf-stroke);}
+  .block.night .body{background:var(--night-fill);border:1.5px solid var(--night-stroke);}
+  .block.corrected .body{box-shadow:0 0 0 2px var(--accent) inset;}
+  .blk-name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.15;}
+  .blk-time{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;line-height:1.2;}
+  .block.conf .blk-name{color:#1c6b48;}
+  /* waking notch inside night */
+  .notch{
+    position:absolute;
+    left:0;right:0;
+    background:#fafdff;
+    border-top:1px dashed var(--night-stroke);
+    border-bottom:1px dashed var(--night-stroke);
+    display:flex;align-items:center;justify-content:center;
+    pointer-events:none;
+  }
+  .notch span{font-size:10px;color:var(--night-stroke);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  /* drag handles — padded ≥44px hit area, thin visual */
+  .handle{
+    position:absolute;
+    left:0;right:0;
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:ns-resize;
+    touch-action:none;
+    z-index:3;
+  }
+  .handle.top{top:-22px;}
+  .handle.bot{bottom:-22px;}
+  .handle .bar{
+    width:40px;height:5px;border-radius:3px;
+    background:var(--ink-faint);
+    opacity:.55;
+    box-shadow:0 0 0 2px rgba(255,255,255,.7);
+  }
+  .block.conf .handle .bar{background:var(--conf-stroke);opacity:.9;}
+  .block.night .handle .bar{background:var(--night-stroke);opacity:.9;}
+  .handle:active .bar{opacity:1;transform:scaleX(1.1);}
+  /* empty-slot hint layer for add-nap */
+  #emptyhint{position:absolute;left:54px;right:6px;top:0;bottom:0;z-index:1;}
+  #saveBar{
+    flex:0 0 auto;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:#fafbfc;
+    border-top:1px solid var(--line);
+  }
+  #saveBtn{
+    width:100%;min-height:50px;border:none;border-radius:12px;
+    background:var(--accent);color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;
+    box-shadow:0 2px 6px rgba(47,129,214,.28);
+  }
+  #saveBtn:active{background:#2a73c0;}
+  .grid-hint{font-size:11.5px;color:var(--ink-faint);padding:6px 12px 0;}
+
+  /* ---------- РАЗБОР ---------- */
+  #razborScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px calc(18px + env(safe-area-inset-bottom));}
+  .card{
+    background:var(--bubble);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:15px 15px;
+    margin-bottom:14px;
+  }
+  .razbor-title{font-size:16px;font-weight:700;margin:0 0 12px;}
+  .razbor-sec{margin:0 0 12px;}
+  .razbor-sec h4{margin:0 0 4px;font-size:14px;color:var(--accent);font-weight:700;}
+  .razbor-sec p{margin:0;color:var(--ink);font-size:14.5px;}
+  .razbor-sec ol{margin:4px 0 0;padding-left:20px;}
+  .razbor-sec li{margin:5px 0;font-size:14.5px;}
+  .footer-note{
+    margin-top:6px;
+    padding:11px 13px;
+    background:#fbf6ee;
+    border:1px solid #ecdcc2;
+    border-radius:10px;
+    font-size:13px;
+    color:#7a6537;
+  }
+  /* paywall */
+  .paywall{
+    background:linear-gradient(180deg,#f3f8fd,#ffffff);
+    border:1.5px solid #cfe1f3;
+    border-radius:16px;
+    padding:17px 16px;
+    box-shadow:0 2px 10px rgba(47,129,214,.10);
+  }
+  .paywall h3{margin:0 0 2px;font-size:17px;}
+  .paywall .sub{margin:0 0 14px;color:var(--ink-soft);font-size:14px;}
+  .price-main{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.3px;}
+  .price-main small{font-size:15px;font-weight:600;color:var(--ink-soft);}
+  .price-alt{margin:4px 0 2px;font-size:15px;color:var(--ink-soft);font-weight:600;}
+  .price-alt b{color:var(--ink);}
+  #tryBtn{
+    width:100%;min-height:52px;border:none;border-radius:12px;
+    background:var(--accent);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;
+    box-shadow:0 2px 8px rgba(47,129,214,.30);
+  }
+  #tryBtn:active{background:#2a73c0;}
+  .try-done{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:52px;border-radius:12px;
+    background:var(--green-soft);color:var(--green);font-weight:700;font-size:16px;
+  }
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:absolute;
+    left:50%;
+    bottom:78px;
+    transform:translateX(-50%) translateY(12px);
+    background:#323232;
+    color:#fff;
+    font-size:14px;
+    padding:11px 18px;
+    border-radius:22px;
+    box-shadow:0 4px 16px rgba(0,0,0,.3);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s,transform .18s;
+    max-width:90%;
+    text-align:center;
+    z-index:50;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* delete confirm sheet */
+  #delSheet{
+    position:absolute;inset:0;z-index:60;
+    background:rgba(15,23,34,.32);
+    display:none;
+    align-items:flex-end;
+  }
+  #delSheet.show{display:flex;}
+  .sheet{
+    width:100%;
+    background:#fff;
+    border-radius:16px 16px 0 0;
+    padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -4px 20px rgba(0,0,0,.2);
+    animation:slideup .18s ease-out;
+  }
+  @keyframes slideup{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .sheet p{margin:0 0 14px;text-align:center;font-size:16px;font-weight:600;}
+  .sheet-btns{display:flex;gap:10px;}
+  .sheet-btns button{
+    flex:1;min-height:48px;border-radius:11px;border:1px solid var(--line);
+    font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;background:#fff;
+  }
+  .sheet-btns .del{background:#fdeaea;border-color:#f3c9c9;color:#c0392b;}
+  .sheet-btns .cancel{color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TAB BAR -->
+  <div id="tabbar" role="tablist">
+    <button class="tab" id="tab-chat"   role="tab" aria-selected="true"  data-view="chat">Чат</button>
+    <button class="tab" id="tab-grid"   role="tab" aria-selected="false" data-view="grid">Сетка</button>
+    <button class="tab" id="tab-razbor" role="tab" aria-selected="false" data-view="razbor">Разбор</button>
+  </div>
+
+  <!-- ===== ЧАТ ===== -->
+  <section class="view active" id="view-chat">
+    <div id="chatScroll">
+      <p class="chat-head">сегодня · дочка, 5 мес</p>
+
+      <!-- Morning brief -->
+      <div class="bubble" id="briefBubble">Доброе утро ☀️
+
+Как прошла ночь у дочки (5 мес):<div class="brief-grid">
+<div class="brief-row"><span class="ic">🌙</span><span class="lab">Уложили</span><span class="val">20:40</span></div>
+<div class="brief-row"><span class="ic">🔄</span><span class="lab">Просыпалась 1 раз</span><span class="val">01:30–01:45</span></div>
+<div class="brief-row"><span class="ic">🌅</span><span class="lab">Подъём</span><span class="val">07:10</span></div>
+</div>Ночью спала около 9 ч 45 мин.
+<span class="ask">Всё так?</span></div>
+      <div class="btnrow" id="briefBtns">
+        <button class="ibtn" id="btnYes">Да, всё так</button>
+        <button class="ibtn" id="btnFix">Поправить</button>
+      </div>
+
+      <!-- Today plan (static, the Aha) -->
+      <div class="bubble">На сегодня ориентир:<div class="brief-grid">
+<div class="brief-row"><span class="ic">😴</span><span class="lab">Сон 1</span><span class="val">09:50–11:00</span></div>
+<div class="brief-row"><span class="ic">😴</span><span class="lab">Сон 2</span><span class="val">13:30–15:00</span></div>
+<div class="brief-row"><span class="ic">😴</span><span class="lab">Сон 3</span><span class="val">17:10–17:40</span></div>
+<div class="brief-row"><span class="ic">🌙</span><span class="lab">Ночь</span><span class="val">с 20:30</span></div>
+</div>Подскажу, когда подойдёт окно сна.</div>
+
+      <!-- Nap push -->
+      <div class="bubble note"><span class="tag">🔔 напоминание</span>
+😴 Окно сна ~12:50. Уложили?</div>
+      <div class="btnrow" id="napBtns">
+        <button class="ibtn" data-ack="da">Да</button>
+        <button class="ibtn" data-ack="snooze">+20 мин</button>
+        <button class="ibtn" data-ack="no">Не спит</button>
+      </div>
+    </div>
+
+    <!-- night-tap chips appear just above pinned button -->
+    <div id="chips"></div>
+
+    <!-- Pinned -->
+    <div id="pinned">
+      <button id="wakeBtn">🌙 Проснулись</button>
+    </div>
+  </section>
+
+  <!-- ===== СЕТКА ===== -->
+  <section class="view" id="view-grid">
+    <div id="gridWrap">
+      <div class="legend">
+        <span class="key"><span class="swatch sw-pred"></span>прогноз</span>
+        <span class="key"><span class="swatch sw-conf"></span>подтверждено</span>
+        <span class="key"><span class="swatch sw-tap"></span>отмечено</span>
+      </div>
+      <div class="grid-hint">Потяните за край блока, чтобы поправить время. Коснитесь пустого места — добавить сон. Долгое нажатие на блок — удалить.</div>
+      <div id="grid-scroll">
+        <div id="timeline">
+          <div id="emptyhint"></div>
+          <div id="blocks"></div>
+        </div>
+      </div>
+    </div>
+    <div id="saveBar">
+      <button id="saveBtn">Сохранить</button>
+    </div>
+  </section>
+
+  <!-- ===== РАЗБОР ===== -->
+  <section class="view" id="view-razbor">
+    <div id="razborScroll">
+      <div class="card">
+        <h3 class="razbor-title">📋 Разбор недели · дочка, 5 мес</h3>
+
+        <div class="razbor-sec">
+          <h4>Что изменилось</h4>
+          <p>За неделю засыпания на ночь сдвинулись примерно на 25 минут позже (с ~20:15 к ~20:40). Дневные сны стабильны — три сна.</p>
+        </div>
+
+        <div class="razbor-sec">
+          <h4>Это нормально для возраста</h4>
+          <p>Небольшой сдвиг вечера в 5 месяцев — обычное дело. Чаще всего это просто перестройка режима.</p>
+        </div>
+
+        <div class="razbor-sec">
+          <h4>Что попробовать на неделе</h4>
+          <ol>
+            <li>Сдвиньте последний дневной сон чуть раньше — окончание к 17:15.</li>
+            <li>Начинайте вечерний ритуал на 10–15 минут раньше, около 20:00.</li>
+            <li>Утренний подъём держите около 07:00 — это якорь режима.</li>
+          </ol>
+        </div>
+
+        <div class="footer-note">Это поведенческие рекомендации, не медицинский совет. Если что-то тревожит в здоровье малыша — обсудите с педиатром.</div>
+      </div>
+
+      <!-- Paywall -->
+      <div class="paywall" id="paywall">
+        <h3>🔓 Полный доступ</h3>
+        <p class="sub">Прогноз-пуши + еженедельный разбор</p>
+        <div class="price-main">490 ₽ <small>/ мес</small></div>
+        <div class="price-alt">или <b>2 990 ₽</b> / год</div>
+        <button id="tryBtn">Попробовать 14 дней бесплатно</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- toast + delete sheet -->
+  <div id="toast"></div>
+  <div id="delSheet">
+    <div class="sheet">
+      <p>Удалить этот сон?</p>
+      <div class="sheet-btns">
+        <button class="del" id="delYes">Удалить</button>
+        <button class="cancel" id="delNo">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ TABS ============ */
+  var tabs=document.querySelectorAll('.tab');
+  var views={chat:document.getElementById('view-chat'),grid:document.getElementById('view-grid'),razbor:document.getElementById('view-razbor')};
+  function showView(name){
+    for(var i=0;i<tabs.length;i++){
+      var sel=tabs[i].dataset.view===name;
+      tabs[i].setAttribute('aria-selected',sel?'true':'false');
+    }
+    for(var k in views){ views[k].classList.toggle('active', k===name); }
+  }
+  for(var t=0;t<tabs.length;t++){
+    tabs[t].addEventListener('click',function(){ showView(this.dataset.view); });
+  }
+
+  /* ============ TOAST ============ */
+  var toastEl=document.getElementById('toast');var toastTimer=null;
+  function toast(msg){
+    toastEl.textContent=msg;toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show');},1500);
+  }
+
+  /* ============ ЧАТ: morning brief ============ */
+  var briefBtns=document.getElementById('briefBtns');
+  document.getElementById('btnYes').addEventListener('click',function(){
+    briefBtns.innerHTML='<div class="ack">✓ Записал. Прогноз обновлён</div>';
+  });
+  document.getElementById('btnFix').addEventListener('click',function(){
+    showView('grid'); /* brief → Поправить → Сетка */
+  });
+
+  /* ============ ЧАТ: nap push ============ */
+  var napBtns=document.getElementById('napBtns');
+  var napAcks={
+    da:{cls:'ack',txt:'✓ Сон записан. Хорошего отдыха 🙂'},
+    snooze:{cls:'ack neutral',txt:'Хорошо, напомню в 13:10 ⏰'},
+    no:{cls:'ack neutral',txt:'Понял, сдвину окно на ~13:20 🙂'}
+  };
+  napBtns.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ack]'); if(!b) return;
+    var a=napAcks[b.dataset.ack];
+    napBtns.innerHTML='<div class="'+a.cls+'">'+a.txt+'</div>';
+  });
+
+  /* ============ ЧАТ: pinned night-waking ============ */
+  var chips=document.getElementById('chips');
+  var cannedTimes=['01:34','03:12','04:50'];
+  var wakeCount=0;
+  document.getElementById('wakeBtn').addEventListener('click',function(){
+    var time=cannedTimes[Math.min(wakeCount,cannedTimes.length-1)];
+    wakeCount++;
+    var chip=document.createElement('div');
+    chip.className='chip';
+    chip.textContent=time+' · отмечено ✓';
+    chips.appendChild(chip);
+    /* keep newest visible */
+    chips.scrollTop=chips.scrollHeight;
+  });
+
+  /* ============ РАЗБОР: try button ============ */
+  var tryBtn=document.getElementById('tryBtn');
+  tryBtn.addEventListener('click',function(){
+    var done=document.createElement('div');
+    done.className='try-done';
+    done.textContent='Вы в списке раннего доступа ✓';
+    tryBtn.parentNode.replaceChild(done,tryBtn);
+  });
+
+  /* ===================================================================== *
+   *  СЕТКА — noon-to-noon timeline + Pointer-Events drag engine           *
+   * ===================================================================== */
+
+  /* Coordinate base: minutes since TODAY 12:00.
+     Axis spans 0 (12:00) .. 1440 (12:00 next day).
+     Night sleep 20:30→07:10 = 510 .. 1150 — ONE contiguous block. */
+  var DAY_START=0;          // 12:00 today
+  var DAY_END=1440;         // 12:00 next day
+  var PX_PER_MIN;           // computed from row height (28px / 30min)
+  var SNAP=15;              // minutes
+  var MIN_LEN=15;           // minimum block length (minutes)
+
+  PX_PER_MIN = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row-h'))/30;
+  if(!PX_PER_MIN || isNaN(PX_PER_MIN)) PX_PER_MIN = 28/30;
+
+  var timeline=document.getElementById('timeline');
+  var blocksLayer=document.getElementById('blocks');
+  var emptyHint=document.getElementById('emptyhint');
+
+  var TL_HEIGHT=(DAY_END-DAY_START)*PX_PER_MIN;
+  timeline.style.height=TL_HEIGHT+'px';
+
+  function minToY(m){ return (m-DAY_START)*PX_PER_MIN; }
+  function yToMin(y){ return DAY_START + y/PX_PER_MIN; }
+  function snap(m){ return Math.round(m/SNAP)*SNAP; }
+  function clamp(v,lo,hi){ return v<lo?lo:(v>hi?hi:v); }
+
+  /* absolute minutes-since-today-noon → "HH:MM" */
+  function fmt(m){
+    var mod=((m%1440)+1440)%1440;       // minutes since midnight, mapped
+    var totalFromMidnight=(720+mod)%1440;// axis 0 == 12:00 == 720 min after midnight
+    var h=Math.floor(totalFromMidnight/60);
+    var mm=Math.round(totalFromMidnight%60);
+    return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;
+  }
+
+  /* ---- build hour labels + grid lines ---- */
+  (function buildAxis(){
+    for(var m=DAY_START;m<=DAY_END;m+=30){
+      var y=minToY(m);
+      var isHour=(m%60===0);
+      var ln=document.createElement('div');
+      ln.className='gline'+(isHour?' hour':'');
+      ln.style.top=y+'px';
+      timeline.insertBefore(ln,blocksLayer);
+      if(isHour){
+        var lab=document.createElement('div');
+        lab.className='hourlab';
+        lab.style.top=y+'px';
+        lab.textContent=fmt(m);
+        timeline.insertBefore(lab,blocksLayer);
+      }
+    }
+  })();
+
+  /* ---- block model ---- */
+  // id, name, start, end (minutes since today noon), state: pred|conf|night
+  var model=[
+    {id:'son2', name:'Сон 2', start:90,  end:180, state:'conf'},                 // 13:30–15:00
+    {id:'son3', name:'Сон 3', start:310, end:340, state:'pred'},                 // 17:10–17:40
+    {id:'night',name:'Ночь',  start:510, end:1150,state:'night', wake:[810,825]}, // 20:30–07:10, waking 01:30–01:45
+    {id:'son1', name:'Сон 1', start:1310,end:1380,state:'pred'}                  // 09:50–11:00 (next morning, near bottom)
+  ];
+
+  var els={}; // id -> {block, body, nameEl, timeEl, topH, botH}
+
+  function neighbours(id){
+    // returns {prevEnd, nextStart} clamping bounds (sorted by start)
+    var sorted=model.slice().sort(function(a,b){return a.start-b.start;});
+    var idx=-1;
+    for(var i=0;i<sorted.length;i++){ if(sorted[i].id===id){idx=i;break;} }
+    var prevEnd = idx>0 ? sorted[idx-1].end : DAY_START;
+    var nextStart = idx<sorted.length-1 ? sorted[idx+1].start : DAY_END;
+    return {prevEnd:prevEnd, nextStart:nextStart};
+  }
+
+  function timeLabel(b){
+    return fmt(b.start)+'–'+fmt(b.end);
+  }
+
+  function renderBlock(b){
+    var e=els[b.id];
+    var y=minToY(b.start), h=(b.end-b.start)*PX_PER_MIN;
+    e.block.style.top=y+'px';
+    e.block.style.height=h+'px';
+    e.timeEl.textContent=timeLabel(b);
+    // waking notch (night only)
+    if(b.wake && e.notch){
+      var ny=(b.wake[0]-b.start)*PX_PER_MIN;
+      var nh=(b.wake[1]-b.wake[0])*PX_PER_MIN;
+      e.notch.style.top=ny+'px';
+      e.notch.style.height=Math.max(nh,8)+'px';
+      e.notchTxt.textContent='🌙 '+fmt(b.wake[0])+'–'+fmt(b.wake[1]);
+    }
+  }
+
+  function buildBlock(b){
+    var block=document.createElement('div');
+    block.className='block '+b.state;
+    block.dataset.id=b.id;
+
+    var body=document.createElement('div');
+    body.className='body';
+    var nameEl=document.createElement('div');nameEl.className='blk-name';nameEl.textContent=b.name;
+    var timeEl=document.createElement('div');timeEl.className='blk-time';
+    body.appendChild(nameEl);body.appendChild(timeEl);
+    block.appendChild(body);
+
+    var rec={block:block,body:body,nameEl:nameEl,timeEl:timeEl};
+
+    // waking notch
+    if(b.wake){
+      var notch=document.createElement('div');notch.className='notch';
+      var span=document.createElement('span');notch.appendChild(span);
+      block.appendChild(notch);
+      rec.notch=notch;rec.notchTxt=span;
+    }
+
+    // handles (top + bottom), padded ≥44px
+    var topH=mkHandle('top'); var botH=mkHandle('bot');
+    block.appendChild(topH);block.appendChild(botH);
+    rec.topH=topH;rec.botH=botH;
+
+    els[b.id]=rec;
+    blocksLayer.appendChild(block);
+
+    attachDrag(b,topH,'top');
+    attachDrag(b,botH,'bot');
+    attachLongPress(b,block);
+
+    renderBlock(b);
+  }
+
+  function mkHandle(which){
+    var h=document.createElement('div');
+    h.className='handle '+which;
+    var bar=document.createElement('div');bar.className='bar';
+    h.appendChild(bar);
+    return h;
+  }
+
+  /* ---- DRAG ENGINE (Pointer Events: touch + mouse, one path) ---- */
+  function attachDrag(b,handle,edge){
+    var dragging=false, startPointerY=0, startVal=0, bounds=null;
+
+    handle.addEventListener('pointerdown',function(ev){
+      ev.preventDefault();
+      ev.stopPropagation();
+      dragging=true;
+      cancelLongPress();
+      try{ handle.setPointerCapture(ev.pointerId); }catch(e){}
+      startPointerY=ev.clientY;
+      startVal=(edge==='top')?b.start:b.end;
+      var nb=neighbours(b.id);
+      bounds=nb;
+    },{passive:false});
+
+    handle.addEventListener('pointermove',function(ev){
+      if(!dragging) return;
+      ev.preventDefault();
+      var dy=ev.clientY-startPointerY;
+      var dMin=dy/PX_PER_MIN;
+      var raw=startVal+dMin;
+      var snapped=snap(raw);
+
+      if(edge==='top'){
+        // top edge: clamp between prev neighbour end and (block.end - MIN_LEN); within day
+        var lo=Math.max(DAY_START, bounds.prevEnd);
+        var hi=b.end-MIN_LEN;
+        snapped=clamp(snapped,lo,hi);
+        // keep waking inside
+        if(b.wake){ snapped=Math.min(snapped, b.wake[0]-SNAP); }
+        b.start=snapped;
+      }else{
+        var lo2=b.start+MIN_LEN;
+        var hi2=Math.min(DAY_END, bounds.nextStart);
+        snapped=clamp(snapped,lo2,hi2);
+        if(b.wake){ snapped=Math.max(snapped, b.wake[1]+SNAP); }
+        b.end=snapped;
+      }
+      els[b.id].block.classList.add('corrected');
+      renderBlock(b); // live label + geometry update
+    },{passive:false});
+
+    function end(ev){
+      if(!dragging) return;
+      dragging=false;
+      try{ handle.releasePointerCapture(ev.pointerId); }catch(e){}
+    }
+    handle.addEventListener('pointerup',end);
+    handle.addEventListener('pointercancel',end);
+  }
+
+  /* ---- LONG-PRESS DELETE ---- */
+  var lpTimer=null, lpTarget=null;
+  function cancelLongPress(){ if(lpTimer){clearTimeout(lpTimer);lpTimer=null;} }
+  function attachLongPress(b,block){
+    block.addEventListener('pointerdown',function(ev){
+      // ignore if started on a handle (handles stopPropagation already, but guard)
+      if(ev.target.closest('.handle')) return;
+      lpTarget=b;
+      var sx=ev.clientX, sy=ev.clientY;
+      cancelLongPress();
+      lpTimer=setTimeout(function(){
+        openDelete(b);
+      },550);
+      function move(e){
+        if(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8){ cancelLongPress(); cleanup(); }
+      }
+      function up(){ cancelLongPress(); cleanup(); }
+      function cleanup(){
+        block.removeEventListener('pointermove',move);
+        block.removeEventListener('pointerup',up);
+        block.removeEventListener('pointercancel',up);
+      }
+      block.addEventListener('pointermove',move);
+      block.addEventListener('pointerup',up);
+      block.addEventListener('pointercancel',up);
+    });
+  }
+
+  /* delete confirm sheet */
+  var delSheet=document.getElementById('delSheet');
+  var pendingDelete=null;
+  function openDelete(b){ pendingDelete=b; delSheet.classList.add('show'); }
+  function closeDelete(){ pendingDelete=null; delSheet.classList.remove('show'); }
+  document.getElementById('delNo').addEventListener('click',closeDelete);
+  delSheet.addEventListener('click',function(e){ if(e.target===delSheet) closeDelete(); });
+  document.getElementById('delYes').addEventListener('click',function(){
+    if(pendingDelete){
+      var id=pendingDelete.id;
+      // remove from model + DOM
+      model=model.filter(function(x){return x.id!==id;});
+      if(els[id]){ els[id].block.remove(); delete els[id]; }
+    }
+    closeDelete();
+  });
+
+  /* ---- ADD NAP: tap empty area ---- */
+  var addSeq=0;
+  emptyHint.addEventListener('click',function(ev){
+    var rect=emptyHint.getBoundingClientRect();
+    var y=ev.clientY-rect.top;
+    var startM=snap(yToMin(y));
+    var endM=startM+45; // default 45-min nap
+    // find a free 45-min window near the tap; reject overlaps
+    var sorted=model.slice().sort(function(a,b){return a.start-b.start;});
+    for(var i=0;i<sorted.length;i++){
+      var s=sorted[i];
+      if(startM < s.end && endM > s.start){ // overlap → bail quietly
+        toast('Здесь уже есть сон');
+        return;
+      }
+    }
+    if(startM<DAY_START||endM>DAY_END){ return; }
+    addSeq++;
+    var nb={id:'nap'+addSeq, name:'Новый сон', start:startM, end:endM, state:'pred'};
+    model.push(nb);
+    buildBlock(nb);
+    els[nb.id].block.classList.add('corrected');
+  });
+
+  /* ---- SAVE ---- */
+  document.getElementById('saveBtn').addEventListener('click',function(){
+    toast('Сохранено. Прогноз обновлён');
+  });
+
+  /* ---- build all prefilled blocks ---- */
+  model.slice().forEach(buildBlock);
+
+})();
+</script>
+</body>
+</html>
