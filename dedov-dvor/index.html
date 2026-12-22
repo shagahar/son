@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дедов двор</title>
+<meta name="claude:search" content="Игра про ферму: водишь дедом по грядкам, собираешь арбузы в стопку над головой, несёшь в сарай, крутишь соковыжималку, грузишь машину и подбираешь купюры. Аркада с прокачкой двора, похожа на Stone Grass и Farm Land. Мягкое 3D, играется одним пальцем. Играбельный черновик.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+
+<div id="hud">
+  <div class="top">
+    <div class="chip money"><i id="iMoney"></i><b id="money">0</b></div>
+    <div class="chip yard"><span id="yard">Двор 1</span><div id="steps"></div></div>
+    <button id="menuBtn" class="round" aria-label="Меню"><svg viewBox="0 0 24 24" width="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="hint" hidden></div>
+</div>
+
+<button id="kettle" aria-label="Чайник: ускорение на 15 секунд"><svg viewBox="0 0 48 48" width="44"><path d="M12 22h22l-2 16H14z" fill="#2f63b8"/><path d="M34 25c6 0 6-4 9-8" fill="none" stroke="#2f63b8" stroke-width="5" stroke-linecap="round"/><path d="M12 25c-7 0-7 9 1 10" fill="none" stroke="#2f63b8" stroke-width="3.5"/><path d="M14 20c1-6 17-6 18 0z" fill="#fff"/><circle cx="23" cy="13.500" r="2.500" fill="#fff"/><path d="M17 27l3 4-3 4-3-4zM29 27l3 4-3 4-3-4zM23 27l3 4-3 4-3-4z" fill="#fff"/></svg><span id="kettleTxt">Чай</span></button>
+
+<div id="crank" hidden><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="#fff6e3" fill-opacity=".92" stroke="#b9773c" stroke-width="10"/><g id="crankArm"><path d="M80 80V28" stroke="#7a4b2a" stroke-width="12" stroke-linecap="round"/><circle cx="80" cy="28" r="17" fill="#e4433f"/></g><circle cx="80" cy="80" r="10" fill="#7a4b2a"/></svg><b id="crankTxt">Крути!</b></div>
+
+<div id="sow" hidden><b>Что сеем дальше?</b><div id="sowBtns"></div></div>
+<div id="banner" hidden><small></small><b></b><span></span></div>
+<div id="joy" hidden><i></i></div>
+
+<div id="menu" hidden>
+  <div class="card">
+    <h2>Дедов двор: черновик</h2>
+    <p>Время ускорено: в игре арбуз растёт 8 часов, здесь 20 секунд.</p>
+    <h3>Управление</h3>
+    <div class="seg" id="ctl"><button data-v="sickle">Серп под пальцем</button><button data-v="joy">Джойстик</button></div>
+    <h3>Перейти на двор</h3>
+    <div class="seg" id="jump"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button></div>
+    <div class="seg two"><button id="snd">Звук включён</button><button id="reset">Начать заново</button></div>
+    <button id="close" class="big">Играть</button>
+  </div>
+</div>
+<div id="load"><b>Дедов двор</b><span id="loadTxt">Дед надевает калоши…</span></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
