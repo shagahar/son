@@ -252,7 +252,8 @@ async function fillMine() {
 const post = async (path, body) => { const r = await fetch(CFG.url + path, { method: 'POST', headers: { apikey: CFG.key, 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }), j = await r.json().catch(() => null); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: j?.error }); return j }
 const rpc = (f, b) => post('/rest/v1/rpc/' + f, b)
 async function load() {
-  const d = await rpc('catalog'); S.live = d.live.map(x => ({ ...x, photos: x.photos || [], a: x.a || {} })); S.sales = d.sales; S.rate = +d.rate; S.updated = d.updated; S.byId = new Map(S.live.map(x => [x.id, x])); memo.clear(); S.at = Date.now()
+  const r = await fetch(CFG.url + '/rest/v1/rpc/catalog', { headers: { apikey: CFG.key } }); if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json()
+  S.live = d.live.map(x => ({ ...x, photos: x.photos || [], a: x.a || {} })); S.sales = d.sales; S.rate = +d.rate; S.updated = d.updated; S.byId = new Map(S.live.map(x => [x.id, x])); memo.clear(); S.at = Date.now()
 }
 
 // Действия ---------------------------------------------------------------------------------------

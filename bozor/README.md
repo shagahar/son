@@ -22,7 +22,7 @@ select id, title, price, text, photos from listings where status = 'review';  --
 update listings set status = 'live' where id = 'own/...';              -- опубликовать
 select * from runs order by at desc limit 20;                         -- как идёт сбор
 select count(distinct (id, who)) from reveals where at > now() - interval '1 day';  -- открытые номера, главная метрика
-update cron.job set active = false where jobname = 'collect';          -- выключить сбор
+select cron.alter_job((select jobid from cron.job where jobname = 'collect'), active := false);  -- выключить сбор
 ```
 
 ## Как устроены данные

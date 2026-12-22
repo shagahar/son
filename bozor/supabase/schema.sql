@@ -58,7 +58,7 @@ begin
   select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('model', model, 'year', year, 'km', km, 'price', price, 'got', got, 'region', region, 'date', date)) order by date desc), '[]') into s from sale;
 
   select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', id, 'cat', cat, 'title', title, 'model', model, 'year', year, 'km', km, 'price', price, 'som', som,
-      'region', region, 'date', date, 'views', views, 'photos', photos[1:3], 'a', attrs)) order by date desc), '[]') into l
+      'region', region, 'date', date, 'views', views, 'photos', photos[1:case when cat in ('auto', 'truck') then 2 else 1 end], 'a', attrs)) order by date desc), '[]') into l
   from (
     -- один продавец повторяет одно и то же в нескольких каналах: оставляем свежее
     select distinct on (coalesce(c.phone, c.nick, x.id), x.cat, x.title, x.year, x.attrs ->> 'mem', x.attrs ->> 'rooms', case when x.cat in ('auto', 'truck') then 0 else x.price end) x.*
@@ -84,8 +84,12 @@ create function who() returns text language sql stable security definer set sear
     || (select decrypted_secret from vault.decrypted_secrets where name = 'salt'), 'sha256'), 'hex')
   from (select current_setting('request.headers', true)::jsonb h) q $$;
 
-create function catalog() returns jsonb language sql stable security definer set search_path = '' as
-$$ select v from public.store where k = 'catalog' $$;
+-- Телефон держит каталог у себя 5 минут: трафик базы на бесплатном тарифе ограничен.
+create function catalog() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform set_config('response.headers', '[{"Cache-Control": "private, max-age=300"}]', true);
+  return (select v from public.store where k = 'catalog');
+end $$;
 
 create function details(p_id text) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('text', text, 'photos', photos, 'sold', sold, 'tel', exists (select 1 from public.contacts c where c.id = l.id and (phone is not null or nick is not null)))
