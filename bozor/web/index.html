@@ -1,24 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bozor прототип</title>
-<meta name="claude:search" content="A mobile classifieds app prototype in Uzbek and Russian: a searchable feed of cars, phones, homes and goods with photos and yellow price tags, a fair-price check for cars based on recorded sales, saved items, and a form that drafts an ad. Similar to a marketplace, classified ads board or car valuation tool.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;900&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bozor</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="config.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-<header id="top">
-  <div class="bar"><h1>Bozor</h1><button id="lang" type="button"></button></div>
-  <form id="find" role="search"><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button id="filt" type="button"></button></form>
-  <nav id="cats" class="scroll"></nav>
-</header>
-<main id="main"><p class="note" id="load">Загружаю объявления…</p></main>
+<main id="app"></main>
 <nav id="tabs"></nav>
 <dialog id="sheet"></dialog>
 <div id="toast" role="status"></div>
-<script>if (/tgWebApp/.test(location.hash)) document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');</script>
-<script src="app.js"></script>
 </body>
 </html>
