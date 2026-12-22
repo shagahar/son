@@ -1,0 +1,16 @@
+[
+ {"c":"moshinabozor","cat":"auto","pages":170},
+ {"c":"damas_bozor","cat":"auto","pages":90},
+ {"c":"mashinabozor","cat":"auto","pages":90},
+ {"c":"jiguli_bozor","cat":"auto","pages":40},
+ {"c":"telefon_bozor","cat":"phone","pages":70},
+ {"c":"buxoro_telefon","cat":"phone","pages":40},
+ {"c":"fargona_telefon_bozor","cat":"phone","pages":40},
+ {"c":"uyjoylar","cat":"home","pages":40},
+ {"c":"namangan_uylar","cat":"home","pages":40},
+ {"c":"namangan_uy_joy","cat":"home","pages":40},
+ {"c":"uylar","cat":"home","pages":30},
+ {"c":"ijaraga_uylar","cat":"home","pages":20},
+ {"c":"maklersiz","cat":"home","pages":20},
+ {"c":"buxoro_bozor","cat":"things","pages":30}
+]
