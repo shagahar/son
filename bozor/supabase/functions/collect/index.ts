@@ -55,6 +55,12 @@ Deno.serve(async req => {
   } catch { /* останется вчерашний курс */ }
   const list = ok(await db.rpc('next_channels', { k: 4 })) as any[]
   const logs = await Promise.all(list.map(c => channel(c, rate)))
+  // Снятые и старые свои объявления удаляем вместе с фото.
+  const { data: gone } = await db.from('listings').select('id').eq('channel', 'own').or(`sold.eq.true,date.lt.${new Date(Date.now() - 60 * 864e5).toISOString()}`).limit(20)
+  for (const { id } of gone ?? []) {
+    const { error } = await db.storage.from('photos').remove([0, 1, 2, 3, 4, 5].map(i => `${id.slice(4)}/${i}.jpg`))
+    if (!error) await db.from('listings').delete().eq('id', id)
+  }
   ok(await db.rpc('refresh'))
   return Response.json(logs)
 })

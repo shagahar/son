@@ -33,10 +33,10 @@ select vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'salt
 create function cron_key() returns text language sql stable security definer set search_path = '' as
 $$ select decrypted_secret from vault.decrypted_secrets where name = 'cron_key' $$;
 
--- Берёт каналы, которые дольше всех не проверяли, и сразу отмечает их занятыми.
+-- Берёт каналы, которые дольше всех не проверяли, и сразу отмечает их занятыми. Непройденная история идёт первой.
 create function next_channels(k int) returns setof channels language sql security definer set search_path = '' as $$
   update public.channels set checked_at = now() where c in (
-    select c from public.channels where active order by checked_at nulls first limit k for update skip locked) returning * $$;
+    select c from public.channels where active order by swept and checked_at > now() - interval '20 minutes', checked_at nulls first limit k for update skip locked) returning * $$;
 
 -- Страница канала прочитана: что было в базе в этом диапазоне, но пропало или перестало быть объявлением, снимаем.
 create function close_missing(ch text, lo bigint, hi bigint, alive text[]) returns int language sql security definer set search_path = '' as $$
@@ -121,3 +121,9 @@ grant execute on function catalog(), details(text), contact(text), report(text, 
 grant execute on all functions in schema public to service_role;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('photos', 'photos', true, 1500000, '{image/jpeg}');
+
+-- Расписание. Пока история каналов не пройдена, раз в минуту, потом раз в две. Адрес проекта подставить свой.
+-- select cron.schedule('collect', '* * * * *', $c$ select net.http_post(url := 'https://<проект>.supabase.co/functions/v1/collect',
+--   headers := jsonb_build_object('x-key', public.cron_key()), body := '{}'::jsonb, timeout_milliseconds := 60000)
+--   where extract(minute from now())::int % 2 = 0 or exists (select 1 from public.channels where active and not swept) $c$);
+-- select cron.schedule('cleanup', '17 22 * * *', 'select public.cleanup()');

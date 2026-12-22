@@ -244,8 +244,8 @@ P.me = () => {
   <h2>${t('about')}</h2><p class="dim" style="padding-bottom:20px">${t('about_t', S.lang ? count(S.live.length, 'found') : S.live.length, S.updated ? `${day(S.updated)}, ${new Date(S.updated).toTimeString().slice(0, 5)}` : '')}</p></div>`
 }
 async function fillMine() {
-  for (const o of S.own) { const r = await rpc('own_state', { p_id: o.id, p_token: o.token }).catch(() => null), el = [...document.querySelectorAll('[data-own]')].find(e => e.dataset.own === o.id); if (!r || !el) continue
-    el.querySelector('.sm').textContent = r.sold ? t('off') : t('st_' + r.status) + (r.reveals ? `. ${r.reveals} ${t('opened')}` : ''); if (!r.sold && !el.querySelector('button')) el.insertAdjacentHTML('beforeend', `<button class="chip" data-close="${esc(o.id)}">${t('close')}</button>`) }
+  for (const o of S.own) { const r = await rpc('own_state', { p_id: o.id, p_token: o.token }).catch(() => 0), el = [...document.querySelectorAll('[data-own]')].find(e => e.dataset.own === o.id); if (r === 0 || !el) continue
+    el.querySelector('.sm').textContent = !r || r.sold ? t('off') : t('st_' + r.status) + (r.reveals ? `. ${r.reveals} ${t('opened')}` : ''); if (r && !r.sold && !el.querySelector('button')) el.insertAdjacentHTML('beforeend', `<button class="chip" data-close="${esc(o.id)}">${t('close')}</button>`) }
 }
 
 // Сервер -----------------------------------------------------------------------------------------
