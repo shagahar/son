@@ -31,6 +31,8 @@ const HOME = [['namangan', /namangan/], ['andijon', /andijon|shahrixon/], ['farg
 
 const SOLD = /\bsotildi\b|\bsotilibdi\b|\bsotilgan\b|\bberildi\b|\btopshirildi\b/
 const CREDIT = /variant|variyant|varyant|kredit|bolib|bulib|muddatli|borga|bosh|\boyga|\boy\b|\bbank/ // в строке «продано» это взнос, а не цена
+const LOAN = /tay+\w*r kredit(?!ga)|krediti (bor|qol)|qolgan\w*( \S+){0,2} kredit/ // машина с чужим кредитом: просят взнос, остальное доплачивать банку
+const SHARE = /sherik|sherig|har bir (qiz|kishi|bola|odam|yigit)|kishi boshi|spalniga|zal uchun|ega?si bilan yash|xozay?i?ka bilan|\d\s*(ta\s*)?(yaxshi |yahshi )?(qiz|yigit|bola|kishi)\w*\s*(kerak|olinadi|ga joy)/ // место, а не вся квартира
 const SELL = /sot[iu]?ladi|sotuv|narx|puli\b|ijara|\$|sena|prod|💰|💵|💸/
 const NO = /yoq|yuq|yo\s*q|\byoq?\b|\bnet\b|\byu\b|❌|\bbez\b|emas/
 const N = '(\\d{1,4}(?:[ .,]\\d{3})+|\\d+(?:[.,]\\d+)?)'
@@ -202,12 +204,20 @@ export function parse(p, hint, rate = 12000) {
     const s = line(L, /obmen|obmin|almash|♻|🔄/); if (s && !/almashtirilgan|almashtirib/.test(s)) a.swap = !NO.test(s)
     if (yes(l, /kredit|rassroch|nasiya|muddatli|bolib tol|bulib tul|\bvikup|varyant|variyant|variant(?=ga|i| bor|:|\s*$)/m)) a.credit = true
   }
+  if (cat === 'auto' && LOAN.test(l)) {
+    if (ask && usd(ask) < 6000) { a.down = Math.round(usd(ask)); ask = null }
+    if (got && usd(got) < 6000) got = null
+  }
+  if (cat === 'rent') {
+    if (a.kind === 'flat' && (SHARE.test(l) || ask && usd(ask) < 150 && a.who && !a.who.includes('family'))) a.kind = 'room'
+    if (/kunlik|sutka/.test(l) && !/oylik/.test(l)) a.unit = 'day'
+  }
   for (const k in a) if (a[k] === undefined) delete a[k]
 
   const [lo0, hi] = LIM[cat], lo = /^iPhone/.test(name) ? 40 : lo0, ok = v => v && usd(v) >= lo && usd(v) <= hi
   if (ask && !ok(ask)) ask = null
   if (got && (credit || !ok(got) || ask && !(usd(got) / usd(ask) >= .6 && usd(got) / usd(ask) <= 1.1))) got = null
-  if (!ask && !sold && cat !== 'job') return null
+  if (!ask && !a.down && !sold && cat !== 'job') return null
   if (['things', 'pets', 'farm', 'moto', 'truck'].includes(cat) && !p.photos.length && !sold) return null
 
   const chan = p.post.split('/')[0], tel = text.match(TEL)

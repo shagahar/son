@@ -19,6 +19,18 @@ test('продано: цена сделки есть, взнос ценой не
   assert.equal(p('🚘 Спарк сотилади\n📆 Йили- 2020\n💰 2,000/2,500$ пули борга 6/10 ойгача\n' + TEL), null)
   assert.equal(p('🚘 Нексия 3 сотилади\n📆 Йили- 2020\n💰 7,350$ Нактга\n💰 2,000$ пули борга вариант бор\n' + TEL).price, 7350)
 })
+test('машина с чужим кредитом: взнос не выдаём за цену', () => {
+  const x = p('Gentra 3-позиция Автомат сотилади\nЙили: 2022\nНархи: 2,700$ Тайёр кредити бор\n' + TEL), y = p('Cobalt сотилади\nЙили: 2022\n2,500$ тайёр кредити бор\nСотилди 2,300$ га')
+  assert.deepEqual([x.price, x.attrs.down, y.got, y.sold], [null, 2700, null, true])
+  assert.equal(p('🚘 Нексия 3 сотилади\n📆 Йили- 2020\n💰 Нархи 7,350$ кредитга бор\n' + TEL).price, 7350)
+})
+test('место в квартире это не квартира', () => {
+  const r = s => p(s + '\n+998901234567', 'rent', 'Maklersiz/1').attrs
+  assert.equal(r('Ijaraga uy Chilonzor\nXona: 3 xona\nKimlarga: Шерикликга\nNarxi: 100$').kind, 'room')
+  assert.equal(r('Qizlarga ijaraga kvartira\n2 xona\nNarxi: 1 100 000 som').kind, 'room')
+  assert.equal(r('Ijaraga kvartira 2 xona\nOilaga\nNarxi: 400$').kind, 'flat')
+  assert.equal(r('Kunlik ijara kvartira 2 xona\nNarxi: 60$').unit, 'day')
+})
 test('аренда машины это не продажа', () => assert.equal(p('🚘 Нексия 3\n📆 Йили- 2020\n💰 Ижара нархи 300$ ойига\n' + TEL), null))
 test('деньги', () => {
   for (const [s, v] of [['narxi: 485$', { usd: 485 }], ['$5,800', { usd: 5800 }], ['narxi - 8.5 mln som', { som: 8.5e6 }], ['narxi:3mln 500', { som: 3.5e6 }], ['899ming', { som: 899e3 }],
