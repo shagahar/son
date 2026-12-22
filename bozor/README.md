@@ -4,7 +4,7 @@
 авто-каналы после сделки дописывают в пост «Сотилди 7,800$ га», поэтому видно и запрошенную цену, и цену продажи.
 
 ```
-pip install beautifulsoup4 lxml pillow
+pip install beautifulsoup4 lxml pillow numpy
 python3 collect.py            # история каналов из channels.json (минуты)
 python3 collect.py --fresh    # только новое, для запуска по расписанию
 python3 parse.py 12058        # курс доллара; пишет web/data/*.json
@@ -14,6 +14,8 @@ python3 -m http.server -d web 8000
 ```
 
 `web/` это статический Mini App (узбекский и русский). Для Telegram нужны HTTPS-хостинг и бот из @BotFather.
+
+Правила интерфейса: [DESIGN.md](DESIGN.md). Текущий `web/` им ещё не соответствует, это первая версия.
 
 ## Как устроены данные
 - Читается публичное превью `t.me/s/<канал>`, без аккаунтов. Чаты и группы превью не имеют и пока не собираются.

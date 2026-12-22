@@ -1,4 +1,6 @@
 import re, unittest
+from PIL import Image
+from collage import split
 from parse import card, clean, lat, money, sales
 
 def post(text, id="x/1", date="2026-12-20T10:00:00+00:00"):
@@ -32,5 +34,11 @@ class T(unittest.TestCase):
         a = card(post(CAR.format("Сотилди 7,800$ га"), "x/1"), "auto", 12000)
         b = card(post("Кечаги 2020-йил Кобалт сотилди 7,800$ га. Баракасини берсин!", "x/2", "2026-12-21T10:00:00+00:00"), "auto", 12000)
         self.assertEqual(len(sales([a, b])), 1)
+    def test_collage(self):
+        im = Image.new("RGB", (400, 400), "white")
+        for box in ((0, 0, 197, 197), (203, 0, 400, 197), (0, 203, 400, 400)):
+            im.paste((40, 60, 80), box)
+        self.assertEqual([p.size for p in split(im)], [(197, 197), (197, 197), (400, 197)])
+        self.assertEqual(len(split(Image.new("RGB", (400, 400), (40, 60, 80)))), 1)
 
 unittest.main()
