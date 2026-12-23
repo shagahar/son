@@ -104,3 +104,4 @@ h2{font-size:21px}
 .cat .a-phone,.cat .a-phone2,.tl .a-phone,.tl .a-phone2{height:80px;width:auto;right:16px;bottom:-20px;transform:rotate(12deg)}.tl.w .a-phone,.tl.w .a-phone2{height:98px;width:auto;right:26px;bottom:-22px}.tl.w .a-phones{height:92px;width:auto;right:14px;bottom:-18px;transform:rotate(8deg)}
 .cat .a-all{height:52px;width:52px;right:6px;bottom:-4px}
 .it .p{overflow-wrap:break-word}@media(max-width:359px){.it .p{font-size:13.5px;padding-right:22px;letter-spacing:-.035em}}
+.cat .a-all{height:46px;width:46px}@media(max-width:359px){.tl:not(.w){padding:10px 9px;font-size:13px}}
