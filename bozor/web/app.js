@@ -131,7 +131,7 @@ document.addEventListener('load', e => {
   if (im.dataset.cut === 'all') { for (const b of r.slice(1).reverse()) { const n = document.createElement('div'); n.className = 'pic'; n.append(draw(im, b)); box.after(n) } }
   im.replaceWith(draw(im, r[0])); counter(box.closest('.gal')); box.closest('.gal')?.querySelectorAll('.pic').forEach(halo)
 }, true)
-document.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG' || !im.dataset.cut) return; const box = im.closest('.pic'), g = box?.closest('.gal'); im.remove(); if (g && g.children.length > 1) box.remove(); counter(g) }, true)
+document.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG' || !im.dataset.cut) return; if (im.crossOrigin) { im.removeAttribute('crossorigin'); im.src = im.src; return } const box = im.closest('.pic'), g = box?.closest('.gal'); im.remove(); if (g && g.children.length > 1) box.remove(); counter(g) }, true)
 const counter = g => { const c = g?.parentElement.querySelector('.cnt'); if (!c) return; const n = g.children.length; c.hidden = n < 2; c.textContent = `${Math.min(n, Math.round(g.scrollLeft / (g.firstElementChild?.offsetWidth || 1)) + 1)} / ${n}` }
 document.addEventListener('scroll', e => { if (e.target.classList?.contains('gal')) counter(e.target) }, true)
 const pic = (x, src, how, eager) => `<div class="pic">${i(x.cat)}${src ? `<img src="${esc(src)}" alt="${esc(name(x))}" crossorigin="anonymous" data-cut="${how}" ${eager ? '' : 'loading="lazy"'} decoding="async">` : ''}</div>`
@@ -346,11 +346,11 @@ function look() {
   const r = document.documentElement, dark = S.theme === 'auto' && tg?.initData ? tg.colorScheme : S.theme; r.lang = S.lang ? 'ru' : 'uz'; dark === 'auto' ? delete r.dataset.theme : r.dataset.theme = dark
   const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join(''); if (tg?.initData && bg) { tg.setHeaderColor?.('#' + bg); tg.setBackgroundColor?.('#' + bg) }
 }
-function render(same) {
+function render(same, quiet) {
   const { page, f } = parse(), [p, ...rest] = page.split('/'), id = decodeURIComponent(rest.join('/')); if (!same && prev != null) scrolls[prev] = scrollY
   if (sheet.open) sheet.close(); if (view.open) view.close(); more.disconnect(); app.innerHTML = (P[p] || P[''])(f, id); const ad = p === 'ad', solo = ad || (p === 'sell' && f.cat)
   $('#tabs').hidden = !!solo; $('#tabs').style.display = solo ? 'none' : ''; $('#tabs').innerHTML = `<div>${[['', 's', 'search'], ['saved', 'h', 'saved'], ['mine', 'plus', 'ads'], ['prices', 'chart', 'prices'], ['me', 'u', 'me']].map(([h, ic, k]) => { const on = h === p || (!h && p === 'list') || (h === 'mine' && ['own', 'sell'].includes(p)) || (h === 'me' && ['tariffs', 'rules', 'mod'].includes(p)); return `<button data-go="${h}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${i(ic)}${t(k)}</button>` }).join('')}</div>`
-  if ($('#end')) more.observe($('#end')); if (ad) { counter($('#gal')); fillAd(id) } if (p === 'sell' && f.cat) { drawShots(); sellHint() } if (['mine', 'own', 'me'].includes(p) && !same) syncOwn(); if (p === 'mod' && !same) modLoad()
+  if ($('#end')) more.observe($('#end')); if (ad) { counter($('#gal')); fillAd(id) } if (p === 'sell' && f.cat) { drawShots(); sellHint() } if (['mine', 'own', 'me'].includes(p) && !quiet) syncOwn(); if (p === 'mod' && !quiet) modLoad()
   const y = same ? scrollY : scrolls[location.hash] || 0; while (y && $('#feed') && shown < feed.length && document.body.scrollHeight < y + innerHeight) $('#feed').insertAdjacentHTML('beforeend', chunk())
   if (!same) scrollTo(0, y); prev = location.hash; const root = !p || ['saved', 'mine', 'prices', 'me'].includes(p); tg?.BackButton?.[root ? 'hide' : 'show']?.()
 }

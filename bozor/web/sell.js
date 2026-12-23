@@ -70,14 +70,14 @@ async function sell(f) {
   b.disabled = true; b.textContent = t('f_sending'); e.textContent = ''
   try {
     const r = await post('/functions/v1/sell', body), x = { cat: c, title: body.title, year: body.year, price: body.price, som: body.som, a }
-    S.own.unshift({ id: r.id, token: r.token, title: name(x), price: body.price, som: body.som, cat: c, img: shots[0] ? await thumb(shots[0]) : '' }); store.set('own', S.own); store.set('phone', D.phone); D = {}; shots = []; depth = 0; go('own/' + r.id, {}, true); if (r.status === 'live') load().catch(() => {})
+    S.own.unshift({ id: r.id, token: r.token, st: { status: r.status }, title: name(x), price: body.price, som: body.som, cat: c, img: shots[0] ? await thumb(shots[0]) : '' }); store.set('own', S.own); store.set('phone', D.phone); D = {}; shots = []; depth = 0; go('own/' + r.id, {}, true); if (r.status === 'live') load().catch(() => {})
   } catch (x) { b.disabled = false; b.textContent = t('f_send'); e.innerHTML = x.code === 'limit' ? `${t('f_limit')} <button type="button" class="link" data-go="tariffs">${t('tariffs')}</button>` : t('f_fail') }
 }
 const thumb = src => new Promise(r => { const im = new Image; im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 120; const s = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 120, 120); r(c.toDataURL('image/jpeg', .7)) }; im.onerror = () => r(''); im.src = src })
 
 // Мои объявления ---------------------------------------------------------------------------------
 const stage = o => !o.st ? 'wait' : o.st.sold || o.st.gone ? 'done' : o.st.status === 'live' ? 'live' : o.st.status === 'review' ? 'review' : 'back'
-const why = n => (n || '').split(',').map(z => z.trim()).filter(Boolean).map(z => TX['n_' + z] ? t('n_' + z) : z).join('. ')
+const why = n => (n || '').split(',').map(z => z.trim()).filter(Boolean).map(z => TX['n_' + z] && !(TX['r_' + z] && z !== 'price') ? t('n_' + z) : TX['r_' + z] ? t('r_' + z) : z).join('. ')
 const ownRow = o => `<a class="own" href="${esc(url('own/' + o.id))}"><span class="pic sq">${i(o.cat || 'things')}${o.img ? `<img src="${esc(o.img)}" alt="">` : ''}</span><span><b>${money(o.price, o.som)}</b><span style="display:block">${esc(o.title || '')}</span><span class="sm st-${stage(o)}">${t('sg_' + stage(o))}</span>${o.st?.reveals ? `<span class="sm dim">, ${o.st.reveals} ${t('opened')}</span>` : ''}</span></a>`
 P.mine = f => {
   const tab = f.s || 'live', G = { live: ['live', 'review', 'back', 'wait'], done: ['done'] }, a = S.own.filter(o => G[tab].includes(stage(o)))

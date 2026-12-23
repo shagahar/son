@@ -6,7 +6,7 @@ Mini App с объявлениями из открытых Telegram-канало
 - `web/` приложение без сборки и зависимостей (узбекский и русский). Правила интерфейса: [DESIGN.md](DESIGN.md).
 - `supabase/schema.sql` таблицы, права, функции, расписание.
 - `supabase/functions/collect` сборщик: будит pg_cron, читает `t.me/s/<канал>`, разбор постов в `parse.js`.
-- `supabase/functions/sell` приём своих объявлений, они ждут проверки.
+- `supabase/functions/sell` приём своих объявлений: знакомый номер без замечаний публикуется сразу, остальное ждёт модератора.
 - `channels.json` какие каналы собираем; рабочий список лежит в таблице `channels`.
 
 ```
@@ -18,8 +18,8 @@ python3 -m http.server -d web 8000
 ## Частые действия (SQL в Supabase)
 ```sql
 insert into channels (c, cat) values ('имя_канала', 'auto');           -- добавить канал
-select id, title, price, text, photos from listings where status = 'review';  -- очередь на проверку
-update listings set status = 'live' where id = 'own/...';              -- опубликовать
+select decrypted_secret from vault.decrypted_secrets where name = 'moderator';  -- ключ для экрана проверки #/mod
+select * from orders where status = 'new';                            -- заявки на продвижение (закрывать на #/mod)
 select * from runs order by at desc limit 20;                         -- как идёт сбор
 select count(distinct (id, who)) from reveals where at > now() - interval '1 day';  -- открытые номера, главная метрика
 select cron.alter_job((select jobid from cron.job where jobname = 'collect'), active := false);  -- выключить сбор
@@ -36,3 +36,5 @@ select cron.alter_job((select jobid from cron.job where jobname = 'collect'), ac
 - Оценка учитывает только модель и год, без пробега, краски и комплектации. «Продано» пишут админы каналов, проверить сделку нельзя.
 - Весь каталог грузится одним куском. До 10 тыс. объявлений терпимо, дальше нужна постраничная выдача.
 - «Это мой номер» скрывает объявление без проверки: этим можно злоупотребить (не больше 20 жалоб в день с адреса).
+- Номер при подаче не подтверждается: можно указать чужой. До запуска нужно подтверждение через бота.
+- Оплата не подключена: заявка на продвижение приходит модератору. Внутри Telegram цифровые услуги продаются только за Stars (п. 6.2).
