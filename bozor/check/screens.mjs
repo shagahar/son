@@ -1,0 +1,11 @@
+import { O, URL0, start, phone, ok } from './lib.mjs'
+import fs from 'fs'; const b=await start(),only=process.argv[2]?.split(',')
+const c=await b.newContext(phone);const p=await c.newPage(),errs=[]
+p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,200)))
+await p.goto(URL0);await p.waitForSelector('.it',{timeout:30000})
+const d=await p.evaluate(()=>({auto:S.live.find(x=>x.cat==='auto'&&verdict(x)&&x.photos.length)?.id,phone:S.live.find(x=>x.title==='iPhone 13'&&x.photos.length)?.id,home:S.live.find(x=>x.cat==='home'&&x.photos.length)?.id,rent:S.live.find(x=>x.cat==='rent')?.id}))
+const G={home:'#/',auto:'#/list?cat=auto',service:'#/list?cat=service',adauto:'#/ad/'+d.auto,adphone:'#/ad/'+d.phone,adhome:'#/ad/'+d.home,prices:'#/prices',pmodel:'#/prices?model=Cobalt',pyear:'#/prices?model=Cobalt&year=2022',pphone:'#/prices?cat=phone&model=iPhone 13 Pro',phome:'#/prices?cat=home&region=andijon',prent:'#/prices?cat=rent&region=toshkent',sell:'#/sell',s_auto:'#/sell?cat=auto',s_rent:'#/sell?cat=rent',s_service:'#/sell?cat=service',mine:'#/mine',tariffs:'#/tariffs',rules:'#/rules',me:'#/me',mod:'#/mod'}
+const names=[];for(const [k,h] of Object.entries(G)){if(only&&!only.includes(k))continue;await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(['home','auto'].includes(k)||k.startsWith('ad')?1800:350);await p.screenshot({path:O+k+'.png',fullPage:!['home','auto'].includes(k)});names.push(k);const w=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(w[0]>w[1])console.log('ШИРЕ',k,w)}
+// лист из снимков
+const q=await b.newPage({viewport:{width:Math.min(8,names.length)*300+20,height:900}});await q.setContent('<body style="margin:8px;background:#77a;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;font:14px sans-serif">'+names.map(n=>`<div style="width:288px">${n}<br><img style="width:288px;max-height:1500px;object-fit:cover;object-position:top" src="data:image/png;base64,${fs.readFileSync(O+n+'.png').toString('base64')}"></div>`).join(''));await q.waitForTimeout(300);await q.screenshot({path:O+'sheet.png',fullPage:true})
+console.log('ошибки',errs);await b.close()
