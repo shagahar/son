@@ -181,7 +181,7 @@ P[''] = () => {
   const base = keep({ region: S.region }).filter(x => x.photos.length).sort((a, b) => !!b.promo - !!a.promo), pools = {}, mix = []
   for (const x of base) (pools[Object.keys(GROUPS).find(g => GROUPS[g].includes(x.cat))] ??= []).push(x) // лента вперемешку, иначе авто съедят всё
   while (mix.length < base.length) for (const g of ['auto', 'phone', 'home', 'auto', 'things', 'pc', 'transport', 'rent', 'job']) { const x = pools[g]?.shift(); if (x) mix.push(x) }
-  return `<div class="hdr"><span class="logo">Bozor</span>${city()}<button class="ib" aria-label="${t('place')}" data-go="sell">${i('plus')}</button></div><div class="top flush">${searchBox('', t('ph'))}</div>
+  return `<div class="hdr"><span class="logo"><img src="icon.svg" alt="">Bozor</span>${city()}<button class="ib" aria-label="${t('place')}" data-go="sell">${i('plus')}</button></div><div class="top flush">${searchBox('', t('ph'))}</div>
   <div class="cat">${[[['', 116], ['auto', 136], ['phone', 112], ['things', 124], ['job', 124]], [['home', 128], ['rent', 100], ['transport', 132], ['service', 108], ['pc', 124]]].map(a => `<div>${a.map(([g, w]) => g ? `<button style="width:${w}px" data-go="list" data-f='{"cat":"${g}"}'>${t('tile_' + g)}${art(g)}</button>` : `<button style="width:${w}px" data-act="cats">${t('all_cats')}${art('all')}</button>`).join('')}</div>`).join('')}</div>
   <button class="ask" data-go="prices"><span><b>${t('ask1')}</b><span>${t('ask2')}</span><u>${t('ask3')}</u></span>${art('price')}</button><h2 class="pad" style="margin-top:18px">${t('fresh')}</h2>${list(mix, 'grid')}`
 }
@@ -421,7 +421,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 tg?.BackButton?.onClick?.(back); tg?.onEvent?.('themeChanged', look)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.at > 10 * 6e4) load().then(() => !stack.length && ['', 'list'].includes(parse().page) && scrollY < 200 && render(true), () => {}) })
 async function boot() {
-  look(); app.innerHTML = `<div class="top"><span class="logo">Bozor</span></div><div class="pad"><div class="sk" style="height:46px"></div></div><div class="cat" style="padding-top:14px">${`<div>${'<button class="sk" disabled style="width:112px"></button>'.repeat(5)}</div>`.repeat(2)}</div><div class="g2">${'<div class="sk" style="aspect-ratio:.8"></div>'.repeat(4)}</div>`
+  look(); app.innerHTML = `<div class="top"><span class="logo"><img src="icon.svg" alt="">Bozor</span></div><div class="pad"><div class="sk" style="height:46px"></div></div><div class="cat" style="padding-top:14px">${`<div>${'<button class="sk" disabled style="width:112px"></button>'.repeat(5)}</div>`.repeat(2)}</div><div class="g2">${'<div class="sk" style="aspect-ratio:.8"></div>'.repeat(4)}</div>`
   try { await load(); S.saved.forEach(tag); const s = history.state || {}, n = (s.layer || 0) + (s.view || 0); depth = s.n || 0; if (n) history.go(-n); else if (s.n == null) history.replaceState({ n: 0 }, ''); render() } catch (e) { console.error(e); app.innerHTML = empty('search', t('net'), '', `<button class="b ink" data-act="retry">${t('retry')}</button>`) }
 }
 tg?.ready?.(); tg?.expand?.(); tg?.disableVerticalSwipes?.(); addEventListener('DOMContentLoaded', boot) // после остальных файлов
