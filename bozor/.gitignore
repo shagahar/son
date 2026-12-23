@@ -3,3 +3,7 @@ web/config.js
 __pycache__/
 node_modules/
 check/out/
+
+art/raw/
+art/out/
+art/cut

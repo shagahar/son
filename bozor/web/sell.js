@@ -1,5 +1,5 @@
 // Подача объявления: рубрика → свои поля → контакты. Плюс мои объявления, продвижение и модерация.
-const PLACE = [['auto', 'auto'], ['home', 'home'], ['rent', 'rent'], ['service', 'service'], ['job', 'job'], ['phone', 'phone'], ['pc', 'pc'], ['things', 'things'], ['truck', 'transport'], ['moto', 'transport'], ['pets', 'things'], ['farm', 'things']]
+const PLACE = [['auto', 'auto'], ['home', 'home'], ['rent', 'rent'], ['service', 'service'], ['job', 'job'], ['phone', 'phone'], ['pc', 'pc'], ['things', 'things'], ['truck', 'transport'], ['moto', 'moto'], ['pets', 'pets'], ['farm', 'farm']]
 const FORM = {
   auto: ['photos', 'model*', 'year*', 'km*', 'paint', 'fuel', 'gear', 'price*', 'credit', 'swap'], phone: ['photos', 'model*', 'mem*', 'cond', 'bat', 'imei', 'box', 'price*', 'swap', 'credit'],
   home: ['photos', 'kind*', 'rooms*', 'area', 'sotix', 'floor', 'floors', 'price*', 'credit', 'broker'], rent: ['photos', 'kind*', 'rooms*', 'area', 'floor', 'floors', 'who', 'price*', 'broker'],
@@ -31,7 +31,7 @@ function control(c, z) {
 }
 P.sell = f => {
   const c = f.cat
-  if (!FORM[c]) return `<div class="top">${ib('b', t('back'), 'data-act="back"')}<h1>${t('f_cat')}</h1></div><div class="pad">${draftRow()}${PLACE.map(([k, ic]) => `<button class="li cl" data-go="sell" data-f='${esc(JSON.stringify({ cat: k }))}'>${i(ic)}<span><b>${t('pl_' + k)}</b><span class="sm dim" style="display:block">${t('pd_' + k)}</span></span>${i('r')}</button>`).join('')}</div>`
+  if (!FORM[c]) return `<div class="top">${ib('b', t('back'), 'data-act="back"')}<h1>${t('f_cat')}</h1></div><div class="pad">${draftRow()}${PLACE.map(([k, ic]) => `<button class="cl" data-go="sell" data-f='${esc(JSON.stringify({ cat: k }))}'><span><b>${t('pl_' + k)}</b><span class="sm dim">${t('pd_' + k)}</span></span>${art(ic)}</button>`).join('')}</div>`
   if (D.cat !== c) { const d = store.get('draft', null); D = d?.cat === c ? { ...d, price: d.cur === S.cur ? d.price : '' } : { cat: c, region: S.region, phone: store.get('phone', '') }; shots = [] } if (f.model) D.model = f.model; if (f.year) D.year = f.year; if (/^(home|rent)$/.test(c)) D.kind ||= 'flat'
   return `<div class="top">${ib('b', t('back'), 'data-act="back"')}<h1>${t('pl_' + c)}</h1></div><form id="sell" class="pad" novalidate autocomplete="off">${vis(c).map(z => control(c, z)).join('')}
   <div class="lab">${t('f_text')} <span class="dim opt">${t('f_opt')}</span></div><textarea class="fld" name="text" maxlength="700" placeholder="${t(c === 'service' ? 'f_text_svc' : c === 'job' ? 'f_text_job' : c === 'home' || c === 'rent' ? 'f_text_home' : 'f_text_p')}">${esc(D.text || '')}</textarea>
@@ -86,7 +86,7 @@ const why = n => (n || '').split(',').map(z => z.trim()).filter(Boolean).map(z =
 const ownRow = o => `<a class="own" href="${esc(url('own/' + o.id))}"><span class="pic sq">${i(o.cat || 'things')}${o.img ? `<img src="${esc(o.img)}" alt="">` : ''}</span><span><b>${money(o.price, o.som)}</b><span style="display:block">${esc(o.title || '')}</span><span class="sm st-${stage(o)}">${t('sg_' + stage(o))}</span>${o.st?.reveals ? `<span class="sm dim">, ${o.st.reveals} ${t('opened')}</span>` : ''}</span></a>`
 P.mine = f => {
   const tab = f.s || 'live', G = { live: ['live', 'review', 'back', 'wait'], done: ['done'] }, a = S.own.filter(o => G[tab].includes(stage(o)))
-  return `<div class="top"><h1>${t('mine')}</h1></div><div class="pad"><div class="seg">${['live', 'done'].map(s => `<button class="${tab === s ? 'on' : ''}" data-go="mine" data-f='{"s":"${s}"}'>${t('tab_' + s)}</button>`).join('')}</div>${tab === 'live' ? draftRow() : ''}${a.length ? a.map(ownRow).join('') : `<div class="empty" style="padding:44px 16px">${i('plus')}<h1>${t(tab === 'live' ? 'nomine' : 'nodone')}</h1>${tab === 'live' ? `<p class="dim">${t('nomine_t')}</p>` : ''}</div>`}<button class="b ink" style="margin:18px 0" data-go="sell">${i('plus')}${t('place')}</button></div>`
+  return `<div class="top"><h1>${t('mine')}</h1></div><div class="pad"><div class="seg">${['live', 'done'].map(s => `<button class="${tab === s ? 'on' : ''}" data-go="mine" data-f='{"s":"${s}"}'>${t('tab_' + s)}</button>`).join('')}</div>${tab === 'live' ? draftRow() : ''}${a.length ? a.map(ownRow).join('') : `<div class="empty" style="padding:28px 16px 12px">${art('ads')}<h1>${t(tab === 'live' ? 'nomine' : 'nodone')}</h1>${tab === 'live' ? `<p class="dim">${t('nomine_t')}</p>` : ''}</div>`}<button class="b ink" style="margin:18px 0" data-go="sell">${i('plus')}${t('place')}</button></div>`
 }
 const PROMO = [['up', 5000], ['top7', 20000], ['top30', 60000]]
 P.own = (f, id) => {
